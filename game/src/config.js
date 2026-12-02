@@ -1,61 +1,109 @@
 // Every tuning number and colour in one place. The playfield is a fixed 1280x720 logical area;
 // the renderer scales it to the window, so no rule below depends on the screen size.
+// Kite Storm: steer a diamond kite over a dusk Jakarta skyline, catch wind orbs, dodge crows.
 
-export const FIELD = { width: 1280, height: 720, groundY: 664 };
+export const FIELD = { width: 1280, height: 720, hudHeight: 84, floorY: 668 };
 
 /** The simulation's fixed step, in seconds: 60 updates a second whatever the display's rate. */
 export const STEP = 1 / 60;
 
-export const PLAYER = {
-  width: 72,
-  height: 24,
-  speed: 560,
-  invulnerable: 1.5,
+export const KITE = {
+  x: 320,
+  y: 360,
+  radius: 26,
+  /** How fast the kite chases the pointer, and how fast keys push it. */
+  follow: 9.5,
+  keySpeed: 620,
+  dashSpeed: 980,
+  dashTime: 0.22,
+  dashCooldown: 1.1,
+  invulnerable: 2.2,
+  minY: 96,
+  maxY: 640,
 };
 
 export const LIVES = 3;
+export const MAX_LIVES = 5;
 
-export const BLOCK = {
-  minWidth: 40,
-  maxWidth: 110,
-  height: 36,
-  speed: 240,
-  speedPerLevel: 30,
-  speedJitter: 90,
-  interval: 0.55,
-  intervalScale: 0.88,
-  minInterval: 0.14,
-  dodgePoints: 1,
+/** A wind orb: base points, multiplied by the combo, tripled when it is a BRAVE orb. */
+export const ORB = {
+  radius: 15,
+  basePoints: 10,
+  bravePoints: 30,
+  /** Seconds between orb spawns; shrinks slightly as waves climb. */
+  interval: 0.85,
+  intervalPerWave: 0.03,
+  minInterval: 0.45,
+  driftSpeed: 120,
+  driftPerWave: 9,
+  /** An orb this close to a crow counts as BRAVE: worth triple, for the risk. */
+  braveRadius: 130,
 };
 
-export const COIN = {
-  size: 24,
-  speed: 190,
-  speedPerLevel: 14,
-  interval: 1.4,
-  intervalJitter: 0.8,
-  points: 10,
+export const COMBO = {
+  max: 8,
+  /** Seconds to catch the next orb before the chain breaks. */
+  window: 4,
 };
 
-/** Seconds of play per level, and the last level: speeds and spawn rates stop growing there. */
-export const LEVEL = { seconds: 12, max: 12 };
+/** A crow that crosses the sky. Speeds grow with the wave; dives start at wave 2. */
+export const CROW = {
+  radius: 20,
+  baseSpeed: 135,
+  speedPerWave: 12,
+  maxSpeed: 330,
+  diveChancePerWave: 0.06,
+  maxDiveChance: 0.5,
+  /** Passing this close without a hit pays a GRAZE bonus. */
+  grazeRadius: 52,
+  grazePoints: 50,
+};
 
-/** How many falling things can exist at once; the pool is allocated once, at boot. */
-export const POOL_SIZE = 64;
+/** The golden kite: a rare bonus that drifts across and pays +500 and a life. */
+export const GOLDEN = {
+  radius: 24,
+  points: 500,
+  /** Seconds between golden-kite visits. */
+  interval: 26,
+  speed: 95,
+};
+
+export const FEATHER = {
+  radius: 10,
+  fallSpeed: 130,
+  sway: 46,
+};
+
+/** Seconds of play per wave before the next wave's banner, and the boss cadence. */
+export const WAVE = { seconds: 26, bossEvery: 5 };
 
 export const PALETTE = {
-  backdrop: '#11141b',
-  sky: '#1b1f2a',
-  ground: '#2a3040',
-  player: '#4fc3f7',
-  block: '#e5534b',
-  coin: '#f2c94c',
-  panel: '#252b38',
-  text: '#eef1f5',
-  muted: '#8b93a3',
+  skyTop: '#1b1440',
+  skyMid: '#4a2560',
+  skyLow: '#c65b39',
+  horizon: '#f2a65a',
+  stars: '#fff7d6',
+  moon: '#ffe9b0',
+  skylineFar: '#2c2145',
+  skylineNear: '#1d1533',
+  window: '#ffd97a',
+  cloud: '#6b4a7d',
+  kite: '#ff6b5e',
+  kiteTrim: '#ffd166',
+  kiteTail: '#2ec4b6',
+  orb: '#7ef0c1',
+  orbCore: '#eafff3',
+  brave: '#ffb703',
+  crow: '#14101c',
+  crowEye: '#ff3b30',
+  golden: '#ffd166',
+  text: '#fff6e8',
+  muted: '#d8c3e8',
+  panel: 'rgba(24, 16, 48, 0.72)',
+  danger: '#ff5964',
 };
 
 export const FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif';
 
 /** Where the best score is kept between visits (this browser only). */
-export const BEST_KEY = 'block-dodger.best';
+export const BEST_KEY = 'kite-storm.best';
